@@ -10,7 +10,7 @@ export class AIError extends Error {
 }
 
 export async function callAI(
-  env: { AI_API_KEY: string; AI_BASE_URL: string; AI_IMAGE_BASE_URL?: string; AI_MODEL: string; AI_REASONING_EFFORT?: string },
+  env: { AI_API_KEY: string; AI_BASE_URL: string; AI_DIRECT_BASE_URL?: string; AI_MODEL: string; AI_REASONING_EFFORT?: string },
   messages: { role: string; content: string | { type: string; [key: string]: unknown }[] }[],
   options: {
     max_completion_tokens?: number
@@ -31,7 +31,7 @@ export async function callAI(
   const reasoning_effort = options.reasoning_effort ?? env.AI_REASONING_EFFORT
   // direct=true 走灰云直连 api-direct（DNS-only，nginx proxy_read_timeout 180s），
   // 绕过橙云 api.ch-tools.org 的 ~100s 边缘超时。视觉识别（菜单 OCR）常 >100s，必须直连。
-  const baseUrl = direct ? (env.AI_IMAGE_BASE_URL || env.AI_BASE_URL) : env.AI_BASE_URL
+  const baseUrl = direct ? (env.AI_DIRECT_BASE_URL || env.AI_BASE_URL) : env.AI_BASE_URL
   const usedModel = model || env.AI_MODEL
 
   const controller = new AbortController()
