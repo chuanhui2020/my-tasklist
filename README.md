@@ -66,7 +66,7 @@ my-tasklist/
 │   │   ├── container.ts        # CodeReviewContainer (Durable Object)
 │   │   ├── db/schema.ts        # Drizzle 表定义
 │   │   ├── middleware/auth.ts  # JWT 认证中间件
-│   │   ├── routes/             # API 路由 (auth/tasks/fortune/bmi/secure-notes/countdowns/menu/github-webhook)
+│   │   ├── routes/             # API 路由 (auth/tasks/bmi/secure-notes/countdowns/menu/github-webhook)
 │   │   └── lib/                # 工具库 (crypto/token/ai/github)
 │   ├── container/              # Code Review Container (Node.js)
 │   └── drizzle/                # D1 SQL 迁移
@@ -150,9 +150,6 @@ npx wrangler d1 execute tasklist_db --remote --command="SELECT * FROM users"
 | Tasks | PUT | /api/tasks/:id | 更新任务 |
 | Tasks | PATCH | /api/tasks/:id/status | 切换状态 |
 | Tasks | DELETE | /api/tasks/:id | 删除任务 |
-| Fortune | POST | /api/fortune/generate | 生成运势 |
-| Fortune | GET | /api/fortune/today | 今日运势 |
-| Fortune | GET | /api/fortune/history | 历史记录 |
 | BMI | POST | /api/bmi/advice | AI 健康建议 |
 | BMI | GET/PUT | /api/bmi/profile | 档案管理 |
 | BMI | POST | /api/bmi/weight | 记录体重 |

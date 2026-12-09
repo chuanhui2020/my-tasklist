@@ -276,7 +276,7 @@ menuRoutes.post('/upload', adminMiddleware, async (c) => {
           { type: 'image_url', image_url: { url: dataUrl } },
         ],
       },
-      // direct=true：视觉识别走灰云直连，绕过橙云 ~100s 边缘超时（同占卜生图修复）
+      // direct=true：视觉识别走灰云直连，绕过橙云 ~100s 边缘超时
       // 32000：整周菜单 JSON 本身就近 2000 token，叠加密集表格 OCR 在 xhigh 档（全局 AI_REASONING_EFFORT）下的推理开销
       // 推理档位用全局配置；high 时实测已接近 170s，xhigh 若超出直连 nginx 的 180s 上限，可在此显式传 reasoning_effort: 'high' 回退
     ], { max_completion_tokens: 32000, direct: true })

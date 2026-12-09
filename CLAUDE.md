@@ -22,7 +22,6 @@ Personal Task Management System - A full-stack edge-deployed web application.
        ├── Workers (后端 API)  ← api-tasklist.ch-tools.org
        │   ├── D1 (SQLite 数据库)
        │   ├── R2 (图片存储)
-       │   ├── Queue (fortune-image-queue，占卜生图异步任务)
        │   └── Cron (*/5 min，保活 D1)
        └── Workers Static Assets (前端 SPA)  ← tasklist.ch-tools.org
 ```
@@ -71,12 +70,12 @@ npx wrangler dev
 
 ```
 backend/
-├── wrangler.jsonc              # Workers 配置 + D1/R2/Queue binding + Cron
+├── wrangler.jsonc              # Workers 配置 + D1/R2 binding + Cron
 ├── package.json
 ├── tsconfig.json
 ├── drizzle.config.ts           # Drizzle 迁移配置
 ├── src/
-│   ├── index.ts                # Hono app 入口，路由注册，CORS，scheduled(cron) + queue 消费者
+│   ├── index.ts                # Hono app 入口，路由注册，CORS，scheduled(cron)
 │   ├── types.ts                # Env 类型定义 (Bindings)
 │   ├── db/
 │   │   └── schema.ts           # Drizzle 表定义 (所有模型)
@@ -85,7 +84,6 @@ backend/
 │   ├── routes/
 │   │   ├── auth.ts             # /api/auth/* - 登录、用户管理、改密码
 │   │   ├── tasks.ts            # /api/tasks/* - 任务 CRUD + 分页排序 + 图片上传/预览/删除
-│   │   ├── fortune.ts          # /api/fortune/* - AI 运势签文 + 异步生图 (Queue)
 │   │   ├── bmi.ts              # /api/bmi/* - BMI + 体重记录(upsert) + AI 分析
 │   │   ├── secure-notes.ts     # /api/secure-notes/* - 加密笔记
 │   │   ├── countdowns.ts       # /api/countdowns/* - 倒计时提醒
@@ -95,7 +93,7 @@ backend/
 │       ├── token.ts            # JWT 生成/验证 (jose)
 │       ├── ai.ts               # AI API 调用 (fetch)
 │       └── db.ts               # createDB (drizzle + query 重试封装) + 北京时间助手 + D1Error
-├── drizzle/                    # D1 迁移 SQL (0000_initial.sql … 0012_task_images_r2_key_unique.sql)，wrangler migrations 管理
+├── drizzle/                    # D1 迁移 SQL (0000_initial.sql … 0013_drop_fortune.sql)，wrangler migrations 管理
 └── scripts/
     ├── export_data.py          # MySQL → JSON 导出 (迁移用)
     └── import-to-d1.ts         # JSON → D1 SQL 导入 (迁移用)
@@ -130,7 +128,6 @@ backend/
    - `tasks`: title, description, status (pending/done), due_date, user_id
    - `taskImages`: task_id, user_id, r2_key, filename, mime_type, size, sort_order
    - `bmiProfiles`: gender, age, height, weight (per user, unique)
-   - `fortuneRecords`: fortune_number, fortune_type, type_text, poem, interpretation, advice, work_fortune, image_r2_key, image_status
    - `secureNotes`: title, description, encrypted_content, salt, password_hash
    - `weightRecords`: weight, date (unique per user per date；写入为 upsert，同日再记录即更新)
    - `countdowns`: title, target_time, remind_before, remind_level, status
@@ -177,7 +174,6 @@ frontend/src/
 │   ├── Login.vue           # Login page
 │   ├── TaskList.vue        # Task management + 3D animation carousel
 │   ├── Home.vue            # Home/dashboard
-│   ├── Fortune.vue         # Fortune telling feature
 │   ├── BmiManager.vue      # BMI calculator
 │   ├── AdminUsers.vue      # User management (admin only)
 │   ├── SecureNotes.vue     # Encrypted notes
@@ -217,18 +213,16 @@ frontend/src/
 **Backend (`backend/wrangler.jsonc`):**
 - `vars.CORS_ORIGINS`: Allowed frontend origins (comma-separated)
 - `vars.AI_BASE_URL`: AI 服务地址（橙云网关）
-- `vars.AI_IMAGE_BASE_URL`: AI 生图直连地址（灰云直连，绕过 100s 超时）
-- `vars.AI_MODEL`: 业务 AI 模型（当前 `gpt-6.2-sol`：BMI 建议、体重分析、求签、菜单识别）
+- `vars.AI_IMAGE_BASE_URL`: AI 灰云直连地址（绕过橙云 100s 超时；目前只有菜单识别 `callAI(..., { direct: true })` 使用，变量名沿用自已删除的占卜生图）
+- `vars.AI_MODEL`: 业务 AI 模型（当前 `gpt-6.2-sol`：BMI 建议、体重分析、菜单识别）
 - `vars.AI_REASONING_EFFORT`: 全局推理档位（当前 `xhigh`），`callAI` 未显式传 `reasoning_effort` 时使用。
-  xhigh 较慢（求签类约 30s），各调用的 `max_completion_tokens` 已按此放宽；菜单识别若超出直连 nginx 的 180s 上限，
+  xhigh 较慢（短文本生成类约 30s），各调用的 `max_completion_tokens` 已按此放宽；菜单识别若超出直连 nginx 的 180s 上限，
   可在 `menu.ts` 显式传 `reasoning_effort: 'high'` 回退
-- 生图模型写在 `lib/ai.ts`（当前 `gpt-image-2.6-sunburst`，无推理档位参数）
 - Code Review 模型在 `.github/workflows/code-review.yml` 的 `AI_MODEL`（当前 `gpt-6.2-astra`，Codex `model_reasoning_effort = "xhigh"`）
 - Secrets (via `wrangler secret put`): `SECRET_KEY`, `AI_API_KEY`（GitHub Actions 另有同名 secret `AI_API_KEY`，换 key 时两处都要换）
 - Rate limit binding: `BMI_ADVICE_LIMITER`（`/api/bmi/advice` 按用户 10 次/分钟）
 - D1 binding: `DB` → `tasklist_db`
 - R2 binding: `IMAGES_BUCKET` → `tasklist-images`
-- Queue binding: `FORTUNE_IMAGE_QUEUE` → `fortune-image-queue`（占卜生图异步，producer + consumer）
 - Cron 触发器: `*/5 * * * *`（scheduled handler 跑 `SELECT 1` 保活 D1）
 
 **Frontend (`frontend/.env.production`):**
@@ -272,7 +266,7 @@ app.route('/api/your-feature', yourRoutes)
 ### Adding a New Database Table
 
 1. Define table in `src/db/schema.ts` using Drizzle syntax
-2. Write migration SQL in `drizzle/` directory，文件名用下一个序号（如 `0013_xxx.sql`），wrangler 按文件名排序执行
+2. Write migration SQL in `drizzle/` directory，文件名用下一个序号（如 `0014_xxx.sql`），wrangler 按文件名排序执行
 3. Execute: `cd backend && npm run db:migrate:prod`（只执行未记录的迁移；本地开发用 `npm run db:migrate`）
 4. Import and use in route handlers
 

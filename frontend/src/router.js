@@ -37,12 +37,6 @@ const routes = [
     meta: { requiresAuth: true, requiresAdmin: true }
   },
   {
-    path: '/fortune',
-    name: 'Fortune',
-    component: () => import('./views/Fortune.vue'),
-    meta: { requiresAuth: true }
-  },
-  {
     path: '/bmi',
     name: 'BmiManager',
     component: () => import('./views/BmiManager.vue'),

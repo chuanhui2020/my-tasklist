@@ -121,7 +121,6 @@
 | tasks | title, description, status, due_date, user_id | 任务 |
 | task_images | task_id, user_id, r2_key, filename, mime_type, size, sort_order | 任务图片 (R2) |
 | bmi_profiles | gender, age, height, weight (per user unique) | BMI 档案 |
-| fortune_records | fortune_number, fortune_type, type_text, poem, interpretation, advice, work_fortune | 签文记录 |
 | secure_notes | title, description, encrypted_content, salt, password_hash | 加密笔记 |
 | weight_records | weight, date (user+date unique) | 体重记录 |
 | countdowns | title, target_time, remind_before, remind_level, status | 倒计时 |
@@ -192,7 +191,6 @@ Vue 发起 API 请求 → api-tasklist.ch-tools.org → Workers 边缘节点
 |------|---------|---------|------|
 | 认证 | /api/auth/* | Login.vue | 登录、用户管理 |
 | 任务 | /api/tasks/* | TaskList.vue | 任务 CRUD、筛选排序、图片上传 |
-| 占卜 | /api/fortune/* | Fortune.vue | AI 灵签占卜、每日限制 |
 | BMI | /api/bmi/* | BmiManager.vue | 体重记录、趋势图表、AI 分析 |
 | 密钥盒子 | /api/secure-notes/* | SecureNotes.vue | 加密笔记存储 |
 | 倒计时 | /api/countdowns/* | CrazyCountdown.vue | 倒计时提醒 |
