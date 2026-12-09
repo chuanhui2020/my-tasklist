@@ -56,13 +56,6 @@ for (const row of data.bmi_profiles || []) {
   )
 }
 
-// Fortune Records
-for (const row of data.fortune_records || []) {
-  lines.push(
-    `INSERT INTO fortune_records (id, user_id, fortune_number, fortune_type, type_text, poem, interpretation, advice, work_fortune, created_at) VALUES (${row.id}, ${row.user_id}, ${row.fortune_number}, ${esc(row.fortune_type)}, ${esc(row.type_text)}, ${esc(row.poem)}, ${esc(row.interpretation)}, ${esc(row.advice)}, ${esc(row.work_fortune)}, ${formatDatetime(row.created_at)});`
-  )
-}
-
 // Secure Notes (encrypted_content + salt + password_hash 原样迁移)
 for (const row of data.secure_notes || []) {
   lines.push(

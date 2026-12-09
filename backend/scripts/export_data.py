@@ -38,7 +38,7 @@ def main():
         cursorclass=pymysql.cursors.DictCursor,
     )
 
-    tables = ['users', 'tasks', 'bmi_profiles', 'fortune_records',
+    tables = ['users', 'tasks', 'bmi_profiles',
               'secure_notes', 'weight_records', 'countdowns', 'weekly_menus']
 
     data = {}

@@ -37,21 +37,6 @@ export const bmiProfiles = sqliteTable('bmi_profiles', {
   updated_at: text('updated_at').notNull().default(sql`(datetime('now'))`),
 })
 
-export const fortuneRecords = sqliteTable('fortune_records', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  user_id: integer('user_id').notNull().references(() => users.id),
-  fortune_number: integer('fortune_number').notNull(),
-  fortune_type: text('fortune_type').notNull(),
-  type_text: text('type_text').notNull(),
-  poem: text('poem').notNull(),
-  interpretation: text('interpretation').notNull(),
-  advice: text('advice').notNull(),
-  work_fortune: text('work_fortune'),
-  image_r2_key: text('image_r2_key'),
-  image_status: text('image_status'), // null/未开始, 'generating', 'done', 'failed'
-  created_at: text('created_at').notNull().default(sql`(datetime('now'))`),
-})
-
 export const secureNotes = sqliteTable('secure_notes', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   user_id: integer('user_id').notNull().references(() => users.id),

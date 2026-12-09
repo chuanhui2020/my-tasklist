@@ -38,7 +38,7 @@ api.interceptors.response.use(
         ElMessage.error('登录状态已失效，请重新登录')
       }
     } else if (status === 429) {
-      // Let the caller handle rate limiting (e.g. fortune daily limit)
+      // Let the caller handle rate limiting (e.g. BMI advice rate limit)
     } else if (!error.config?._silent) {
       const detail = error.response?.data?.detail
       const msg = message || '请求失败'
@@ -133,33 +133,6 @@ export default {
     const token = localStorage.getItem(TOKEN_KEY)
     const baseURL = api.defaults.baseURL
     return `${baseURL}/tasks/${taskId}/images/${imageId}/file?token=${token}`
-  },
-
-  generateFortune(fortuneNumber) {
-    return api.post('/fortune/generate', { fortuneNumber })
-  },
-
-  getTodayFortune() {
-    return api.get('/fortune/today')
-  },
-
-  getFortuneHistory() {
-    return api.get('/fortune/history')
-  },
-
-  getFortuneImageUrl(fortuneId) {
-    const token = localStorage.getItem(TOKEN_KEY)
-    const baseURL = api.defaults.baseURL
-    return `${baseURL}/fortune/${fortuneId}/image?token=${token}`
-  },
-
-  generateFortuneImage(fortuneId) {
-    // 异步：立即返回 202「生成中」，无需长超时
-    return api.post(`/fortune/${fortuneId}/generate-image`, null, { timeout: 30000 })
-  },
-
-  getFortuneImageStatus(fortuneId) {
-    return api.get(`/fortune/${fortuneId}/image-status`, { _silent: true })
   },
 
   generateBmiAdvice(payload) {
