@@ -213,7 +213,7 @@ frontend/src/
 **Backend (`backend/wrangler.jsonc`):**
 - `vars.CORS_ORIGINS`: Allowed frontend origins (comma-separated)
 - `vars.AI_BASE_URL`: AI 服务地址（橙云网关）
-- `vars.AI_IMAGE_BASE_URL`: AI 灰云直连地址（绕过橙云 100s 超时；目前只有菜单识别 `callAI(..., { direct: true })` 使用，变量名沿用自已删除的占卜生图）
+- `vars.AI_DIRECT_BASE_URL`: AI 灰云直连地址（绕过橙云 100s 超时，nginx 上限 180s），`callAI(..., { direct: true })` 时使用（当前为菜单识别）
 - `vars.AI_MODEL`: 业务 AI 模型（当前 `gpt-6.2-sol`：BMI 建议、体重分析、菜单识别）
 - `vars.AI_REASONING_EFFORT`: 全局推理档位（当前 `xhigh`），`callAI` 未显式传 `reasoning_effort` 时使用。
   xhigh 较慢（短文本生成类约 30s），各调用的 `max_completion_tokens` 已按此放宽；菜单识别若超出直连 nginx 的 180s 上限，
